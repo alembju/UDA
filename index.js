@@ -6,11 +6,12 @@ const multer  = require('multer')
 // const paypal = require('paypal-rest-sdk');
 const nodemailer = require("nodemailer");
 const dotenv = require("dotenv");
+const bcrypt = require('bcrypt')
 const cloudinary = require('cloudinary').v2;
 const { CloudinaryStorage } = require('multer-storage-cloudinary');
 const ImagesMondel = require('./model/imageDetails')
-require('dotenv').config()
-
+require("dotenv").config();
+const port = process.env.PORT || 8000;
 
 const path= require('path')
 const app = express();
@@ -26,8 +27,16 @@ app.use("/Tenant_Id", express.static("Tenant_Id"));
 
 
 // Connect MongoDB
- mongoose.connect(process.env.MONGO_URL , { useNewUrlParser: true, useUnifiedTopology: true })
+//  mongoose.connect(process.env.MONGO_URL , { useNewUrlParser: true, useUnifiedTopology: true })
+mongoose.connect(process.env.MONGO_URL)
+  .then(() => console.log("MongoDB Connected"))
+  .catch(err => console.log(err))
 
+
+// mongoose.connect(MONGO_URL, {
+//   connectTimeoutMS: 60000,
+//   socketTimeoutMS: 60000,
+// });
 
 dotenv.config();
 
@@ -404,7 +413,18 @@ app.post("/SighnupIRB", async (req, res) => {
 
 
 
-//const PORT = process.env.PORT;
+app.use((err, req, res, next) => {
+  console.error("Unhandled error:", err);
+  res.status(500).json({ error: "Internal server error", details: err.message });
+});
+
+// app.get('/api/*', (req, res) => {
+//   res.sendFile(path.join(__dirname, 'client/src', 'index.html'));
+// });
+
+// io.on('connection', (socket) => {
+//   console.log('a user connected');
+// });
 app.listen(8000, () => {
-    console.log("server is runing")
-})
+  console.log("Server is running on port 8000");
+});
